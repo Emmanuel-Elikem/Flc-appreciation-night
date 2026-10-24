@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14213d">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FLC Shirts</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="lock" class="overlay" hidden>
+    <form id="lock-form" class="sheet narrow" autocomplete="off">
+      <h1>FLC Shirts</h1>
+      <p class="muted">Enter the password to open the delivery list.</p>
+      <label>Password
+        <input id="lock-password" type="password" autocomplete="current-password" required autofocus>
+      </label>
+      <label>Your name <span class="muted">(optional, shows who handed out each shirt)</span>
+        <input id="lock-name" type="text" maxlength="30">
+      </label>
+      <p id="lock-error" class="error" hidden></p>
+      <button class="btn primary wide" type="submit">Open</button>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div class="title-row">
+        <h1>FLC Shirts</h1>
+        <button id="sync-pill" class="pill" type="button" title="Sync now">…</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <input id="search" class="search" type="search" placeholder="Search name, number, reference, ticket…" autocomplete="off" enterkeyhint="search">
+      <div class="filters">
+        <div class="seg" role="tablist">
+          <button type="button" data-status="all" class="on">All</button>
+          <button type="button" data-status="pending">Not given</button>
+          <button type="button" data-status="done">Given</button>
+        </div>
+        <select id="ministry-filter" aria-label="Ministry"></select>
+      </div>
+    </header>
+
+    <main>
+      <p id="result-count" class="muted small"></p>
+      <ul id="list" class="list"></ul>
+    </main>
+
+    <button id="add-btn" class="fab" type="button" aria-label="Add order">+ Add</button>
+  </div>
+
+  <div id="add" class="overlay" hidden>
+    <form id="add-form" class="sheet" autocomplete="off">
+      <h2>Add order</h2>
+      <label>Name *<input name="name" required></label>
+      <div class="row">
+        <label>Ministry shirt *
+          <select name="ministry" id="add-ministry" required></select>
+        </label>
+        <label>Size *
+          <select name="size" required>
+            <option>S</option><option>M</option><option selected>L</option><option>XL</option><option>2XL</option><option>3XL</option>
+          </select>
+        </label>
+      </div>
+      <label id="add-ministry-other-wrap" hidden>Other ministry *<input name="ministryOther"></label>
+      <div class="row">
+        <label>Number of shirts<input name="qty" type="number" min="1" max="20" value="1" required></label>
+        <label>Amount paid (GHS)<input name="paid" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      </div>
+      <label>MoMo name<input name="momoName"></label>
+      <label>MoMo number<input name="momoNumber" type="tel" inputmode="tel"></label>
+      <label>Reference used<input name="reference"></label>
+      <label>Note<input name="note"></label>
+      <p class="muted small">Each shirt is saved as its own entry so they can be marked one by one.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

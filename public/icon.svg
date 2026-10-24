@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#14213d"/>
+  <path d="M66 46l-34 18 12 30 14-6v58h76V88l14 6 12-30-34-18c-4 10-15 16-30 16s-26-6-30-16z" fill="#fff"/>
+  <text x="96" y="128" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#14213d" text-anchor="middle">FLC</text>
+</svg>
