@@ -1,5 +1,5 @@
 // Paystack webhook. Paste this URL in Paystack (test and live):
-//   https://appreciation-night.vercel.app/api/webhook
+//   https://silentnight-dinner.vercel.app/api/webhook
 // Signature is HMAC SHA512 of the raw body using the matching secret key.
 var crypto = require("crypto");
 var S = require("./_settings");

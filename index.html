@@ -19,8 +19,6 @@
   </nav>
 
   <header class="hero" id="top">
-    <img class="hero__photo" src="hotel.webp" alt="Park Springs Hotel pool at night, Cape Coast">
-    <div class="hero__shade"></div>
     <p class="eyebrow">First Love Church, Cape Coast &middot; <span data-cfg="displayDateShort"></span></p>
     <h1 class="hero__title">Silent Night<br><em>Dinner</em></h1>
     <p class="hero__lede" data-cfg="tagline"></p>
@@ -53,6 +51,12 @@
       </div>
     </div>
   </header>
+
+  <section class="section hotel-top reveal" id="hotel" aria-label="Park Springs Hotel">
+    <div class="poster__frame">
+      <img src="hotel.webp" alt="Park Springs Hotel pool at night, Cape Coast">
+    </div>
+  </section>
 
   <section class="section poster reveal" id="flyer" aria-label="Event flyer">
     <div class="poster__frame">
@@ -210,6 +214,7 @@
   <script src="vendor/qrcode-generator.min.js" defer></script>
   <script src="vendor/html2canvas.min.js" defer></script>
   <script src="ticket-download.js" defer></script>
+  <script src="snow.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
