@@ -24,7 +24,7 @@
   }
 
   function filenameFromId(id) {
-    return "AppreciationNight-" + String(id || "ticket").replace(/[^\w-]/g, "") + ".png";
+    return "SilentNightDinner-" + String(id || "ticket").replace(/[^\w-]/g, "") + ".png";
   }
 
   function canvasToBlob(canvas) {
@@ -65,7 +65,7 @@
       '<div class="save-sheet" role="dialog" aria-modal="true" aria-label="Save your ticket">' +
         '<p class="eyebrow">Save your ticket</p>' +
         '<p class="save-sheet__hint" id="saveHint">Press and hold the image, then tap <strong>Save Image</strong>.</p>' +
-        '<div class="save-sheet__imgwrap"><img id="savePreview" alt="Your Appreciation Night ticket"></div>' +
+        '<div class="save-sheet__imgwrap"><img id="savePreview" alt="Your Silent Night Dinner ticket"></div>' +
         '<button type="button" class="btn btn--ghost" id="closeSaveSheet">Close</button>' +
       '</div>';
     document.body.appendChild(sheet);
@@ -117,8 +117,8 @@
     }
     return navigator.share({
       files: [file],
-      title: "Appreciation Night Ticket",
-      text: "My ticket for Appreciation Night"
+      title: "Silent Night Dinner Ticket",
+      text: "My ticket for Silent Night Dinner"
     });
   }
 

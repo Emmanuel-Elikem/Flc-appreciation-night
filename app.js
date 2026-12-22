@@ -2,7 +2,7 @@
   "use strict";
   var C = window.EVENT_CONFIG;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STORE_KEY = "an26_purchases";
+  var STORE_KEY = "sn26_purchases";
 
   document.querySelectorAll("[data-cfg]").forEach(function (el) {
     var k = el.getAttribute("data-cfg");
@@ -44,7 +44,7 @@
   }
   var dir = document.getElementById("directionsBtn");
   if (dir) {
-    dir.href = C.mapsUrl || "https://maps.google.com/?q=Metro+Plus+Hostel,+Amamoma,+UCC";
+    dir.href = C.mapsUrl || "https://maps.google.com/?q=Park+Springs+Hotel,+Cape+Coast";
   }
 
   var revealEls = document.querySelectorAll(".reveal");
@@ -99,7 +99,7 @@
       el.appendChild(canvas);
     } catch (e) {}
   }
-  makeQr(document.getElementById("heroQr"), "APPRECIATION NIGHT \u00b7 First Love Church, Cape Coast", 92);
+  makeQr(document.getElementById("heroQr"), "SILENT NIGHT DINNER \u00b7 First Love Church, Cape Coast", 92);
 
   function FlipUnit(root) {
     this.topS = root.querySelector(".flip__half--top .flip__num");
@@ -168,7 +168,7 @@
   function genId() {
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
     for (var i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-    return "AN26-" + out;
+    return "SN26-" + out;
   }
   function savePurchase(rec) {
     try { var list = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); list.push(rec); localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
@@ -192,7 +192,8 @@
             custom_fields: [
               { display_name: "Full name", variable_name: "full_name", value: name },
               { display_name: "Ticket price", variable_name: "ticket_price", value: String(C.priceGHS) },
-              { display_name: "Ticket ID", variable_name: "ticket_id", value: ticketId }
+              { display_name: "Ticket ID", variable_name: "ticket_id", value: ticketId },
+              { display_name: "Paystack mode", variable_name: "paystack_mode", value: C.mode === "live" ? "live" : "test" }
             ]
           },
           callback: function (res) { issueTicket(name, email, res.reference, false, ticketId); },

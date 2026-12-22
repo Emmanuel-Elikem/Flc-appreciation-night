@@ -1,8 +1,10 @@
-// Passcode-protected admin endpoint for managing settings.
+// Passcode-protected admin endpoint for managing settings and Paystack keys.
 // The passcode is checked against the ADMIN_PASSCODE env var (server-side).
 // Actions:
 //   { passcode, action: "getSettings" }
 //   { passcode, action: "saveSettings", priceGHS, mode }
+//   { passcode, action: "getPaystackKeys" }
+//   { passcode, action: "savePaystackKeys", publicTest, secretTest, publicLive, secretLive }
 var S = require("./_settings");
 
 function readBody(req) {
@@ -16,6 +18,10 @@ function readBody(req) {
     req.on("end", function () { try { resolve(data ? JSON.parse(data) : {}); } catch (e) { resolve({}); } });
     req.on("error", function () { resolve({}); });
   });
+}
+
+function looksLike(value, prefix) {
+  return !value || String(value).indexOf(prefix) === 0;
 }
 
 module.exports = async function handler(req, res) {
@@ -43,6 +49,26 @@ module.exports = async function handler(req, res) {
     var result = await S.writeSettings(next);
     if (!result.ok) return res.status(200).json({ ok: false, reason: result.reason || "write_failed" });
     return res.status(200).json({ ok: true, settings: result.settings });
+  }
+
+  if (action === "getPaystackKeys") {
+    var keys = await S.loadKeys();
+    return res.status(200).json({ ok: true, keys: S.keyStatus(keys) });
+  }
+
+  if (action === "savePaystackKeys") {
+    if (!looksLike(body.publicTest, "pk_test_") || !looksLike(body.publicLive, "pk_live_") ||
+        !looksLike(body.secretTest, "sk_test_") || !looksLike(body.secretLive, "sk_live_")) {
+      return res.status(200).json({ ok: false, reason: "invalid_key" });
+    }
+    var saved = await S.writeKeys({
+      publicTest: body.publicTest,
+      secretTest: body.secretTest,
+      publicLive: body.publicLive,
+      secretLive: body.secretLive
+    });
+    if (!saved.ok) return res.status(200).json({ ok: false, reason: saved.reason || "write_failed" });
+    return res.status(200).json({ ok: true, keys: saved.keys });
   }
 
   return res.status(400).json({ ok: false, reason: "unknown_action" });

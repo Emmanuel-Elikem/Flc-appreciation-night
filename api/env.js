@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
   var s = await S.readSettings();
-  var key = S.publicKey(s.mode);
+  var key = await S.publicKey(s.mode);
   var body =
     "window.ENV = { PAYSTACK_PUBLIC_KEY: " + JSON.stringify(key) +
     ", MODE: " + JSON.stringify(s.mode) +

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Appreciation Night — Admin</title>
+  <title>Silent Night Dinner — Admin</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 </head>
 <body>
   <nav class="nav">
-    <a class="nav__brand" href="index.html">Appreciation <em>Night</em></a>
+    <a class="nav__brand" href="index.html">Silent Night <em>Dinner</em></a>
     <a class="nav__link" href="index.html">Back to site</a>
   </nav>
   <main class="admin-shell">
@@ -49,6 +49,7 @@
         </div>
         <div class="settings-actions">
           <button class="btn btn--gold" id="saveSettingsBtn" type="button">Save settings</button>
+          <button class="btn btn--ghost" id="openKeysBtn" type="button">Paystack keys</button>
           <span class="settings-status" id="settingsStatus"></span>
         </div>
         <p class="settings-note">Changes apply to <strong>everyone</strong> immediately. In <strong>Live</strong> mode real cards are charged &mdash; use Test while trying things out.</p>
@@ -78,13 +79,30 @@
       <p class="admin-sync-status" id="syncStatus"></p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Guest</th><th>Email</th><th>Ticket</th><th>Reference</th><th>Issued</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Guest</th><th>Email</th><th>Ticket</th><th>Reference</th><th>Issued</th><th>Paystack</th><th>Status</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="empty" id="emptyState" hidden>No tickets yet.</div>
       </div>
     </div>
   </main>
+
+  <div class="modal" id="keysModal" hidden role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+    <h2 class="modal__title" id="keysTitle">Paystack <em>keys</em></h2>
+    <p class="modal__sub">Paste the keys from your Paystack dashboard. Leave a field blank to keep the current key.</p>
+    <form class="keys-form" id="keysForm">
+      <div class="field"><label for="publicTest">Test public key</label><input id="publicTest" type="text" autocomplete="off" placeholder="pk_test_..."></div>
+      <div class="field"><label for="secretTest">Test secret key</label><input id="secretTest" type="password" autocomplete="off" placeholder="sk_test_..."></div>
+      <div class="field"><label for="publicLive">Live public key</label><input id="publicLive" type="text" autocomplete="off" placeholder="pk_live_..."></div>
+      <div class="field"><label for="secretLive">Live secret key</label><input id="secretLive" type="password" autocomplete="off" placeholder="sk_live_..."></div>
+      <p class="settings-status" id="keysState"></p>
+      <p class="form-error" id="keysError">Check the keys and try again.</p>
+      <div class="modal__actions">
+        <button class="btn btn--gold" id="saveKeysBtn" type="submit">Save keys</button>
+        <button class="btn btn--ghost" id="closeKeysBtn" type="button">Close</button>
+      </div>
+    </form>
+  </div>
   <script src="/api/env"></script>
   <script src="config.js"></script>
   <script src="admin.js" defer></script>

@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var C = window.EVENT_CONFIG || {};
-  var STORE_KEY = "an26_purchases";
+  var STORE_KEY = "sn26_purchases";
 
   var statusBox = document.getElementById("statusBox");
   var ticketBox = document.getElementById("ticketBox");
@@ -23,7 +23,7 @@
   function genId() {
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
     for (var i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-    return "AN26-" + out;
+    return "SN26-" + out;
   }
 
   // Sync a ticket record to the server (fire-and-forget; localStorage is the fallback).

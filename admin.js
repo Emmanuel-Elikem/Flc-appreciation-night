@@ -1,9 +1,9 @@
 (function () {
   "use strict";
   var C = window.EVENT_CONFIG;
-  var SESSION_KEY = "an26_admin_ok";
-  var PASS_KEY = "an26_admin_pass";
-  var STORE_KEY = "an26_purchases";
+  var SESSION_KEY = "sn26_admin_ok";
+  var PASS_KEY = "sn26_admin_pass";
+  var STORE_KEY = "sn26_purchases";
   var gate = document.getElementById("gate");
   var dash = document.getElementById("dash");
   var gateError = document.getElementById("gateError");
@@ -63,10 +63,14 @@
         "<td class=\"col-ref\"><code>" + esc(r.ref) + "</code></td>" +
         "<td>" + esc(fmtDate(r.ts)) + "</td>" +
         "<td>" +
+          (r.paystackMode === "live"
+            ? '<span class="tag tag--live">Live</span>'
+            : '<span class="tag tag--test">Test</span>') +
+        "</td>" +
+        "<td>" +
           (present
             ? '<span class="tag tag--in">In</span>'
             : '<span class="tag tag--out">Not in</span>') +
-          (r.demo ? ' <span class="tag">Test</span>' : "") +
         "</td>" +
         "<td class=\"row-actions\">" +
           "<button type=\"button\" class=\"row-check" + (present ? " is-in" : "") + "\" data-id=\"" + esc(r.id) + "\" data-ref=\"" + esc(r.ref || "") + "\" data-present=\"" + (present ? "1" : "0") + "\">" +
@@ -81,11 +85,12 @@
   function updateStats() {
     var C_cfg = window.EVENT_CONFIG || {};
     var real = allTickets.filter(function (r) { return !r.demo; });
+    var live = real.filter(function (r) { return r.paystackMode === "live"; });
     var inCount = real.filter(function (r) { return r.present; }).length;
     document.getElementById("statCount").textContent = real.length;
     document.getElementById("statIn").textContent = inCount;
     document.getElementById("statOut").textContent = real.length - inCount;
-    var revenue = real.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+    var revenue = live.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
     document.getElementById("statRevenue").textContent = (C_cfg.currency || "GHS") + " " + revenue;
   }
 
@@ -158,6 +163,7 @@
     dash.hidden = false;
     fetchTickets();
     loadSettings();
+    openKeysModal();
   }
 
   gate.addEventListener("submit", function (e) {
@@ -259,17 +265,95 @@
   });
   document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
 
+  var keysModal = document.getElementById("keysModal");
+  var keysState = document.getElementById("keysState");
+  var keysError = document.getElementById("keysError");
+
+  function setKeysState(keys) {
+    if (!keys) { keysState.textContent = ""; return; }
+    keysState.textContent =
+      "Test public: " + (keys.publicTest ? "saved" : "missing") +
+      " · Test secret: " + (keys.secretTest ? "saved" : "missing") +
+      " · Live public: " + (keys.publicLive ? "saved" : "missing") +
+      " · Live secret: " + (keys.secretLive ? "saved" : "missing");
+    if (keys.publicTestKey) document.getElementById("publicTest").placeholder = keys.publicTestKey;
+    if (keys.publicLiveKey) document.getElementById("publicLive").placeholder = keys.publicLiveKey;
+  }
+
+  function openKeysModal() {
+    keysError.classList.remove("show");
+    keysModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: currentPass(), action: "getPaystackKeys" })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (res && res.ok) setKeysState(res.keys); })
+      .catch(function () {});
+  }
+
+  function closeKeysModal() {
+    keysModal.hidden = true;
+    document.body.style.overflow = "";
+    document.getElementById("secretTest").value = "";
+    document.getElementById("secretLive").value = "";
+  }
+
+  document.getElementById("openKeysBtn").addEventListener("click", openKeysModal);
+  document.getElementById("closeKeysBtn").addEventListener("click", closeKeysModal);
+  document.getElementById("keysForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("saveKeysBtn");
+    keysError.classList.remove("show");
+    btn.disabled = true;
+    fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        passcode: currentPass(),
+        action: "savePaystackKeys",
+        publicTest: document.getElementById("publicTest").value.trim(),
+        secretTest: document.getElementById("secretTest").value.trim(),
+        publicLive: document.getElementById("publicLive").value.trim(),
+        secretLive: document.getElementById("secretLive").value.trim()
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) {
+          setKeysState(res.keys);
+          document.getElementById("publicTest").value = "";
+          document.getElementById("publicLive").value = "";
+          closeKeysModal();
+          statusEl.className = "settings-status ok";
+          statusEl.textContent = "Paystack keys saved.";
+        } else {
+          keysError.textContent = res && res.reason === "invalid_key"
+            ? "Use pk_test_, sk_test_, pk_live_ and sk_live_ keys."
+            : "Couldn\u2019t save the keys. Try again.";
+          keysError.classList.add("show");
+        }
+      })
+      .catch(function () {
+        keysError.textContent = "Network error. Try again.";
+        keysError.classList.add("show");
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+
   document.getElementById("exportBtn").addEventListener("click", function () {
     var list = allTickets;
-    var header = "Name,Email,Ticket ID,Reference,Amount,Currency,Present,Test,Issued\n";
+    var header = "Name,Email,Ticket ID,Reference,Amount,Currency,Present,Paystack,Issued\n";
     var body = list.map(function (r) {
-      return [r.name, r.email, r.id, r.ref, r.amount, r.currency, r.present ? "yes" : "no", r.demo ? "yes" : "no", r.ts].map(function (v) {
+      return [r.name, r.email, r.id, r.ref, r.amount, r.currency, r.present ? "yes" : "no", r.paystackMode === "live" ? "live" : "test", r.ts].map(function (v) {
         v = String(v == null ? "" : v); return /[\",\n]/.test(v) ? '"' + v.replace(/\"/g, '""') + '"' : v;
       }).join(",");
     }).join("\n");
     var blob = new Blob([header + body], { type: "text/csv" });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "appreciation-night-guest-list.csv"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "silent-night-dinner-guest-list.csv"; a.click();
     URL.revokeObjectURL(a.href);
   });
 })();
