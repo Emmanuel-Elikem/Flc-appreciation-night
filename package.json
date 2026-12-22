@@ -1,0 +1,7 @@
+{
+  "name": "silentnight-dinner",
+  "private": true,
+  "dependencies": {
+    "@vercel/blob": "^2.3.0"
+  }
+}

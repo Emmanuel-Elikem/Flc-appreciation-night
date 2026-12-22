@@ -47,6 +47,8 @@ function loadSeed() {
 }
 
 async function readList(key) {
+  var stored = await S.readBlobJson(key + ".json");
+  if (Array.isArray(stored)) return stored.map(String);
   if (!EC_ID || !EC_RTOK) return [];
   try {
     var r = await fetch(
@@ -62,27 +64,7 @@ async function readList(key) {
 }
 
 async function writeList(key, list) {
-  if (!EC_ID || !V_TOK) return { ok: false, reason: "store_unconfigured" };
-  var url =
-    "https://api.vercel.com/v1/edge-config/" +
-    EC_ID +
-    "/items" +
-    (V_TEAM ? "?teamId=" + V_TEAM : "");
-  try {
-    var r = await fetch(url, {
-      method: "PATCH",
-      headers: {
-        Authorization: "Bearer " + V_TOK,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        items: [{ operation: "upsert", key: key, value: list }]
-      })
-    });
-    return r.ok ? { ok: true } : { ok: false, reason: "write_failed", status: r.status };
-  } catch (e) {
-    return { ok: false, reason: "error" };
-  }
+  return S.writeBlobJson(key + ".json", list);
 }
 
 function field(meta, name) {

@@ -1,6 +1,9 @@
-// Shared helpers for reading/writing admin-managed settings in Edge Config,
+// Shared helpers for reading/writing admin-managed settings,
 // and for selecting the active Paystack keys based on test/live mode.
-// Secret keys and the Vercel API token are only ever read here, server-side.
+// Secret keys are only ever read here, server-side.
+// New writes go to private Blob storage. Edge Config is still read for older values.
+
+var blob = require("@vercel/blob");
 
 var DEFAULTS = { priceGHS: 150, mode: "test" };
 
@@ -43,27 +46,43 @@ async function readItem(key) {
   }
 }
 
-async function writeItem(key, value) {
-  var id = process.env.EDGE_CONFIG_ID;
-  var tok = process.env.VERCEL_API_TOKEN;
-  var team = process.env.VERCEL_TEAM_ID;
-  if (!id || !tok) return { ok: false, reason: "store_unconfigured" };
-  var url = "https://api.vercel.com/v1/edge-config/" + id + "/items" + (team ? "?teamId=" + team : "");
+async function readBlobJson(name) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return null;
   try {
-    var r = await fetch(url, {
-      method: "PATCH",
-      headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [{ operation: "upsert", key: key, value: value }] })
-    });
-    if (!r.ok) return { ok: false, reason: "write_failed", status: r.status };
-    return { ok: true };
+    var result = await blob.get(name, { access: "private", useCache: false });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    var text = await new Response(result.stream).text();
+    return text ? JSON.parse(text) : null;
   } catch (e) {
-    return { ok: false, reason: "error" };
+    return null;
   }
 }
 
+async function writeBlobJson(name, value) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+    return { ok: false, reason: "store_unconfigured" };
+  }
+  try {
+    await blob.put(name, JSON.stringify(value), {
+      access: "private",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: "application/json",
+      cacheControlMaxAge: 0
+    });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: "write_failed" };
+  }
+}
+
+async function writeItem(key, value) {
+  return writeBlobJson(key + ".json", value);
+}
+
 async function readSettings() {
-  var v = await readItem("settings");
+  var v = await readBlobJson("settings.json");
+  if (!v) v = await readItem("settings");
   if (!v) return Object.assign({}, DEFAULTS);
   return normalize(v);
 }
@@ -76,7 +95,9 @@ async function writeSettings(next) {
 }
 
 async function readStoredKeys() {
-  return normalizeKeys(await readItem("paystack"));
+  var v = await readBlobJson("paystack.json");
+  if (!v) v = await readItem("paystack");
+  return normalizeKeys(v);
 }
 
 async function loadKeys() {
@@ -142,5 +163,7 @@ module.exports = {
   writeKeys: writeKeys,
   publicKey: publicKey,
   secretKey: secretKey,
-  allSecretKeys: allSecretKeys
+  allSecretKeys: allSecretKeys,
+  readBlobJson: readBlobJson,
+  writeBlobJson: writeBlobJson
 };
