@@ -1,9 +1,9 @@
 (function () {
   "use strict";
   var C = window.EVENT_CONFIG;
-  var SESSION_KEY = "an26_admin_ok";
-  var PASS_KEY = "an26_admin_pass";
-  var STORE_KEY = "an26_purchases";
+  var SESSION_KEY = "sn26_admin_ok";
+  var PASS_KEY = "sn26_admin_pass";
+  var STORE_KEY = "sn26_purchases";
   var gate = document.getElementById("gate");
   var dash = document.getElementById("dash");
   var gateError = document.getElementById("gateError");
@@ -63,10 +63,14 @@
         "<td class=\"col-ref\"><code>" + esc(r.ref) + "</code></td>" +
         "<td>" + esc(fmtDate(r.ts)) + "</td>" +
         "<td>" +
+          (r.paystackMode === "live"
+            ? '<span class="tag tag--live">Live</span>'
+            : '<span class="tag tag--test">Test</span>') +
+        "</td>" +
+        "<td>" +
           (present
             ? '<span class="tag tag--in">In</span>'
             : '<span class="tag tag--out">Not in</span>') +
-          (r.demo ? ' <span class="tag">Test</span>' : "") +
         "</td>" +
         "<td class=\"row-actions\">" +
           "<button type=\"button\" class=\"row-check" + (present ? " is-in" : "") + "\" data-id=\"" + esc(r.id) + "\" data-ref=\"" + esc(r.ref || "") + "\" data-present=\"" + (present ? "1" : "0") + "\">" +
@@ -81,11 +85,12 @@
   function updateStats() {
     var C_cfg = window.EVENT_CONFIG || {};
     var real = allTickets.filter(function (r) { return !r.demo; });
+    var live = real.filter(function (r) { return r.paystackMode === "live"; });
     var inCount = real.filter(function (r) { return r.present; }).length;
     document.getElementById("statCount").textContent = real.length;
     document.getElementById("statIn").textContent = inCount;
     document.getElementById("statOut").textContent = real.length - inCount;
-    var revenue = real.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+    var revenue = live.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
     document.getElementById("statRevenue").textContent = (C_cfg.currency || "GHS") + " " + revenue;
   }
 
@@ -261,15 +266,15 @@
 
   document.getElementById("exportBtn").addEventListener("click", function () {
     var list = allTickets;
-    var header = "Name,Email,Ticket ID,Reference,Amount,Currency,Present,Test,Issued\n";
+    var header = "Name,Email,Ticket ID,Reference,Amount,Currency,Present,Paystack,Issued\n";
     var body = list.map(function (r) {
-      return [r.name, r.email, r.id, r.ref, r.amount, r.currency, r.present ? "yes" : "no", r.demo ? "yes" : "no", r.ts].map(function (v) {
+      return [r.name, r.email, r.id, r.ref, r.amount, r.currency, r.present ? "yes" : "no", r.paystackMode === "live" ? "live" : "test", r.ts].map(function (v) {
         v = String(v == null ? "" : v); return /[\",\n]/.test(v) ? '"' + v.replace(/\"/g, '""') + '"' : v;
       }).join(",");
     }).join("\n");
     var blob = new Blob([header + body], { type: "text/csv" });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "appreciation-night-guest-list.csv"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "silent-night-dinner-guest-list.csv"; a.click();
     URL.revokeObjectURL(a.href);
   });
 })();

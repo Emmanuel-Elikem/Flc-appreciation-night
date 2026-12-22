@@ -95,11 +95,11 @@ function field(meta, name) {
 
 function idFromRef(ref) {
   var s = String(ref || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-  if (s.length >= 5) return "AN26-" + s.slice(-5);
-  return "AN26-" + (s + "XXXXX").slice(0, 5);
+  if (s.length >= 5) return "SN26-" + s.slice(-5);
+  return "SN26-" + (s + "XXXXX").slice(0, 5);
 }
 
-async function fetchPaystackTickets(mode) {
+async function fetchPaystackTicketsForMode(mode) {
   var secret = S.secretKey(mode);
   if (!secret) return [];
   var out = [];
@@ -117,7 +117,8 @@ async function fetchPaystackTickets(mode) {
         if (!d || d.status !== "success") continue;
         var meta = d.metadata || {};
         var name = field(meta, "full_name") || (d.customer && (d.customer.first_name || "")) || "Guest";
-        var ticketId = field(meta, "ticket_id") || idFromRef(d.reference);
+        var ticketId = field(meta, "ticket_id");
+        if (!ticketId || ticketId.indexOf("SN26-") !== 0) continue;
         var ticketPrice = Number(field(meta, "ticket_price"));
         var amount =
           isFinite(ticketPrice) && ticketPrice > 0
@@ -125,6 +126,7 @@ async function fetchPaystackTickets(mode) {
             : typeof d.amount === "number"
               ? d.amount / 100
               : 0;
+        var domain = String(d.domain || mode || "").toLowerCase();
         out.push({
           id: ticketId,
           no: 0,
@@ -134,6 +136,7 @@ async function fetchPaystackTickets(mode) {
           amount: amount,
           currency: d.currency || "GHS",
           demo: false,
+          paystackMode: domain === "live" ? "live" : "test",
           ts: d.paid_at || d.paidAt || d.created_at || new Date().toISOString(),
           source: "paystack"
         });
@@ -143,6 +146,12 @@ async function fetchPaystackTickets(mode) {
     }
   } catch (e) {}
   return out;
+}
+
+async function fetchPaystackTickets() {
+  var live = await fetchPaystackTicketsForMode("live");
+  var test = await fetchPaystackTicketsForMode("test");
+  return live.concat(test);
 }
 
 function mergeTickets(seed, paystack, deleted, present) {
@@ -195,9 +204,8 @@ module.exports = async function handler(req, res) {
     if (!ADMIN || passcode !== ADMIN) {
       return res.status(401).json({ ok: false, reason: "unauthorized" });
     }
-    var settings = await S.readSettings();
     var seed = loadSeed();
-    var paystack = await fetchPaystackTickets(settings.mode);
+    var paystack = await fetchPaystackTickets();
     var deleted = await readList("deleted");
     var present = await readList("present");
     var tickets = mergeTickets(seed, paystack, deleted, present);

@@ -61,4 +61,13 @@ function secretKey(mode) {
     : (process.env.PAYSTACK_SECRET_KEY_TEST || process.env.PAYSTACK_SECRET_KEY || "");
 }
 
-module.exports = { DEFAULTS: DEFAULTS, normalize: normalize, readSettings: readSettings, writeSettings: writeSettings, publicKey: publicKey, secretKey: secretKey };
+function allSecretKeys() {
+  var keys = [];
+  var live = secretKey("live");
+  var test = secretKey("test");
+  if (live) keys.push({ mode: "live", secret: live });
+  if (test && test !== live) keys.push({ mode: "test", secret: test });
+  return keys;
+}
+
+module.exports = { DEFAULTS: DEFAULTS, normalize: normalize, readSettings: readSettings, writeSettings: writeSettings, publicKey: publicKey, secretKey: secretKey, allSecretKeys: allSecretKeys };
