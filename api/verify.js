@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
       url.searchParams.get("ref");
 
     var s = await S.readSettings();
-    var keys = S.allSecretKeys();
+    var keys = await S.allSecretKeys();
     keys.sort(function (a, b) {
       if (a.mode === s.mode) return -1;
       if (b.mode === s.mode) return 1;

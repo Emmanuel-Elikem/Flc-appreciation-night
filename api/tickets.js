@@ -100,7 +100,7 @@ function idFromRef(ref) {
 }
 
 async function fetchPaystackTicketsForMode(mode) {
-  var secret = S.secretKey(mode);
+  var secret = await S.secretKey(mode);
   if (!secret) return [];
   var out = [];
   var page = 1;

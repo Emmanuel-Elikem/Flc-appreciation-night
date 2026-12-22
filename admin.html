@@ -49,6 +49,7 @@
         </div>
         <div class="settings-actions">
           <button class="btn btn--gold" id="saveSettingsBtn" type="button">Save settings</button>
+          <button class="btn btn--ghost" id="openKeysBtn" type="button">Paystack keys</button>
           <span class="settings-status" id="settingsStatus"></span>
         </div>
         <p class="settings-note">Changes apply to <strong>everyone</strong> immediately. In <strong>Live</strong> mode real cards are charged &mdash; use Test while trying things out.</p>
@@ -85,6 +86,23 @@
       </div>
     </div>
   </main>
+
+  <div class="modal" id="keysModal" hidden role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+    <h2 class="modal__title" id="keysTitle">Paystack <em>keys</em></h2>
+    <p class="modal__sub">Paste the keys from your Paystack dashboard. Leave a field blank to keep the current key.</p>
+    <form class="keys-form" id="keysForm">
+      <div class="field"><label for="publicTest">Test public key</label><input id="publicTest" type="text" autocomplete="off" placeholder="pk_test_..."></div>
+      <div class="field"><label for="secretTest">Test secret key</label><input id="secretTest" type="password" autocomplete="off" placeholder="sk_test_..."></div>
+      <div class="field"><label for="publicLive">Live public key</label><input id="publicLive" type="text" autocomplete="off" placeholder="pk_live_..."></div>
+      <div class="field"><label for="secretLive">Live secret key</label><input id="secretLive" type="password" autocomplete="off" placeholder="sk_live_..."></div>
+      <p class="settings-status" id="keysState"></p>
+      <p class="form-error" id="keysError">Check the keys and try again.</p>
+      <div class="modal__actions">
+        <button class="btn btn--gold" id="saveKeysBtn" type="submit">Save keys</button>
+        <button class="btn btn--ghost" id="closeKeysBtn" type="button">Close</button>
+      </div>
+    </form>
+  </div>
   <script src="/api/env"></script>
   <script src="config.js"></script>
   <script src="snow.js" defer></script>

@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
   try {
     var raw = await readRawBody(req);
     var signature = req.headers["x-paystack-signature"] || req.headers["X-Paystack-Signature"] || "";
-    var keys = S.allSecretKeys();
+    var keys = await S.allSecretKeys();
     var matched = null;
     for (var i = 0; i < keys.length; i++) {
       if (matchesSignature(raw, signature, keys[i].secret)) {

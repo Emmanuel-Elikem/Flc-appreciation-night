@@ -163,6 +163,7 @@
     dash.hidden = false;
     fetchTickets();
     loadSettings();
+    openKeysModal();
   }
 
   gate.addEventListener("submit", function (e) {
@@ -263,6 +264,84 @@
     b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
   });
   document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
+
+  var keysModal = document.getElementById("keysModal");
+  var keysState = document.getElementById("keysState");
+  var keysError = document.getElementById("keysError");
+
+  function setKeysState(keys) {
+    if (!keys) { keysState.textContent = ""; return; }
+    keysState.textContent =
+      "Test public: " + (keys.publicTest ? "saved" : "missing") +
+      " · Test secret: " + (keys.secretTest ? "saved" : "missing") +
+      " · Live public: " + (keys.publicLive ? "saved" : "missing") +
+      " · Live secret: " + (keys.secretLive ? "saved" : "missing");
+    if (keys.publicTestKey) document.getElementById("publicTest").placeholder = keys.publicTestKey;
+    if (keys.publicLiveKey) document.getElementById("publicLive").placeholder = keys.publicLiveKey;
+  }
+
+  function openKeysModal() {
+    keysError.classList.remove("show");
+    keysModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: currentPass(), action: "getPaystackKeys" })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) { if (res && res.ok) setKeysState(res.keys); })
+      .catch(function () {});
+  }
+
+  function closeKeysModal() {
+    keysModal.hidden = true;
+    document.body.style.overflow = "";
+    document.getElementById("secretTest").value = "";
+    document.getElementById("secretLive").value = "";
+  }
+
+  document.getElementById("openKeysBtn").addEventListener("click", openKeysModal);
+  document.getElementById("closeKeysBtn").addEventListener("click", closeKeysModal);
+  document.getElementById("keysForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("saveKeysBtn");
+    keysError.classList.remove("show");
+    btn.disabled = true;
+    fetch("/api/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        passcode: currentPass(),
+        action: "savePaystackKeys",
+        publicTest: document.getElementById("publicTest").value.trim(),
+        secretTest: document.getElementById("secretTest").value.trim(),
+        publicLive: document.getElementById("publicLive").value.trim(),
+        secretLive: document.getElementById("secretLive").value.trim()
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) {
+          setKeysState(res.keys);
+          document.getElementById("publicTest").value = "";
+          document.getElementById("publicLive").value = "";
+          closeKeysModal();
+          statusEl.className = "settings-status ok";
+          statusEl.textContent = "Paystack keys saved.";
+        } else {
+          keysError.textContent = res && res.reason === "invalid_key"
+            ? "Use pk_test_, sk_test_, pk_live_ and sk_live_ keys."
+            : "Couldn\u2019t save the keys. Try again.";
+          keysError.classList.add("show");
+        }
+      })
+      .catch(function () {
+        keysError.textContent = "Network error. Try again.";
+        keysError.classList.add("show");
+      })
+      .finally(function () { btn.disabled = false; });
+  });
 
   document.getElementById("exportBtn").addEventListener("click", function () {
     var list = allTickets;
