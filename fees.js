@@ -1,8 +1,8 @@
-/* Flat processing fee added to each ticket (GHS 2).
+/* Flat processing fee added to each ticket (GHS 3).
    Buyer pays ticket price + fee; the full ticket amount goes to the event. */
 (function () {
   "use strict";
-  var FEE_GHS = 2;
+  var FEE_GHS = 3;
 
   function compute(ticketGHS) {
     var net = Math.round(Number(ticketGHS) * 100);
