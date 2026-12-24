@@ -185,7 +185,7 @@
     var ticketId = genId();
     if (C.paystackPublicKey && window.PaystackPop) {
       try {
-        var handler = window.PaystackPop.setup({
+        var paystackOpts = {
           key: C.paystackPublicKey, email: email,
           amount: pricing.totalPesewas, currency: C.currency || "GHS",
           metadata: {
@@ -198,7 +198,9 @@
           },
           callback: function (res) { issueTicket(name, email, res.reference, false, ticketId); },
           onClose: function () { setLoading(false); }
-        });
+        };
+        if (C.paystackSplitCode) paystackOpts.split_code = C.paystackSplitCode;
+        var handler = window.PaystackPop.setup(paystackOpts);
         handler.openIframe();
       } catch (e) {
         setLoading(false);
