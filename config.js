@@ -15,6 +15,7 @@ window.EVENT_CONFIG = {
   venueArea: "Pedu, Cape Coast",
   mapsUrl: "https://maps.google.com/?q=Park+Springs+Hotel,+Cape+Coast",
   dressCode: "Dinner best",
+  paystackSplitCode: "SPL_RSgonCglUm",
   priceGHS: (ENV.PRICE_GHS != null && !isNaN(Number(ENV.PRICE_GHS))) ? Number(ENV.PRICE_GHS) : 150,
   currency: "GHS",
   paystackPublicKey: ENV.PAYSTACK_PUBLIC_KEY || "",
